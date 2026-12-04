@@ -59,13 +59,19 @@
 
 ### Associated caches/resource tracking
 
-Many web APIs require tracking keeping track of WebIDL objects in some global context (e.g. GlobalScope/Window/ScriptThread).
+Many web APIs require keeping track of WebIDL objects in some global context (e.g. `GlobalScope`/`Window`/`ScriptThread`).
 Forgetting to remove objects from tracking storages can lead to memory leaks.
-Two common places for this kind of cleanup are [Window::clear_js_context](https://github.com/servo/servo/blob/4dd32ba6b5d3e4990df472c3efaacefbc511293b/components/script/dom/window/window.rs#L2598) or [Document::unloading_cleanup_steps](https://github.com/servo/servo/blob/4dd32ba6b5d3e4990df472c3efaacefbc511293b/components/script/dom/document/document.rs#L863).
+Some common places for this kind of cleanup are `[Window::clear_js_context]`, `GlobalScope::tear_down`, and `[Document::unloading_cleanup_steps]`.
+
+[Window::clear_js_context]: https://github.com/servo/servo/blob/4dd32ba6b5d3e4990df472c3efaacefbc511293b/components/script/dom/window/window.rs#L2598
+[Document::unloading_cleanup_steps]: https://github.com/servo/servo/blob/4dd32ba6b5d3e4990df472c3efaacefbc511293b/components/script/dom/document/document.rs#L863
+[GlobalScope::tear_down]: https://github.com/servo/servo/blob/207fbb4363ef5dc0b73743308e431ae2980f9aff/components/script/dom/globalscope/globalscope.rs#L348
 
 ### Unclear asynchronous reference lifecycle
 
-Many web APIs perform operations asynchronously and use the [Trusted](https://doc.servo.org/script/dom/bindings/refcounted/struct.Trusted.html) type to store safe references to WebIDL objects.
-The Trusted type prevents the stored object from being garbage collected, so any long-lived (or indefinite) Trusted value can lead to significant memory leaks.
-To avoid these leaks, ensure that any Trusted value that lives outside of a `task!` macro can be dropped via an explicit cancellation operation—this most often impacts code that uses callbacks.
+Many web APIs perform operations asynchronously and use the `[Trusted]` type to store safe references to WebIDL objects.
+The `Trusted` type prevents the stored object from being garbage collected, so any long-lived (or indefinite) `Trusted` value can lead to significant memory leaks.
+To avoid these leaks, ensure that any `Trusted` value that lives outside of a `task!` macro can be dropped via an explicit cancellation operation—this most often impacts code that uses callbacks.
 Ensure that outstanding asynchronous operations are cancelled when unloading a document by integrating with the cleanup suggestions from the previous section.
+
+[Trusted]: https://doc.servo.org/script/dom/bindings/refcounted/struct.Trusted.html
