@@ -40,7 +40,7 @@ See the [guide](guides/diagnosing-errors/stable-wpt-errors.md) for tips about id
 
 All new issues start with a [C-untriaged](https://github.com/servo/servo/issues?q=is%3Aissue+state%3Aopen+label%3AC-untriaged) label.
 To triage an issue, we need to categorize it by area and impact, as well as the current condition of the issue, and any platform restrictions.
-These are all indicated through [labels](contributing/issue-labels.md) applied to the issue.
+These are all indicated through [labels](issue-labels.md) applied to the issue.
 Once an issue is triaged, we should remove the `C-untriaged` label.
 
 While triage can be performed directly by any [contributor](https://github.com/servo/project/blob/main/governance/README.md#contributors) or [maintainer](https://github.com/servo/project/blob/main/governance/README.md#maintainers), anybody can leave a comment suggesting adding labels or next steps.
